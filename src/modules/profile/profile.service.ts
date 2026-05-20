@@ -19,6 +19,7 @@ const createProfileIntoDB = async (payload: any) => {
     // console.log('user not found!')
     throw new Error("user not found")
   }
+  
   const cols = keys.join(", ")
   const placeholder = keys.map((_, idx) => `$${idx + 1}`).join(", ")
   // console.log(cols, placeholder)
@@ -54,10 +55,10 @@ const getAllProfileFromDB = async () => {
 const getProfileFromDB = async (id: string) => {
   try {
     const result = await pool.query(`
-      SELECT * FROM profiles WHERE user_id = $1
+      SELECT * FROM profiles WHERE id = $1
     `, [id])
 
-    // console.log(result.rows[0])
+    console.log('.....................', result.rows[0])
     return result
 
   } catch (error) {
@@ -79,8 +80,9 @@ const updateProfileFromDB = async (payload : any, id: string) => {
 
     const isProfile = await pool.query(`
       SELECT * FROM profiles 
-      WHERE user_id = $1  
+      WHERE id = $1  
     `, [id])
+
 
     if(isProfile.rows.length === 0){
       return false
@@ -91,7 +93,7 @@ const updateProfileFromDB = async (payload : any, id: string) => {
       SET 
       ${placeholder},
       update_at = NOW()
-      WHERE user_id = $${values.length}
+      WHERE id = $${values.length}
       RETURNING *
     `, values)
 
@@ -108,7 +110,7 @@ const deleteProfileFromDB = async (id: string) => {
   try {
     const result = await pool.query(`
       DELETE FROM profiles 
-      WHERE user_id = $1
+      WHERE id = $1
     `, [id])
 
     return result
@@ -117,7 +119,6 @@ const deleteProfileFromDB = async (id: string) => {
     throw new Error("Internal error!")
   }
 }
-
 
 
 

@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { createResponse, errorResponse, successResponse } from "../../utility/sendReequest";
+import { createResponse, deactivedResponse, errorResponse, successResponse } from "../../utility/sendReequest";
 import { authService } from "./auth.service";
 
 
@@ -43,9 +43,14 @@ const loginUser = async (req: Request, res: Response) => {
 
 //& REFRESH TOKEN
 const refreshToken = async (req: Request, res: Response) => {
-  // console.log('cookies', req.cookies)
+  console.log('cookies', req.cookies)
   try {
+
     const result = await authService.generateRefreshToken(req.cookies.refreshToken)
+    
+    if(!result){
+      return deactivedResponse(res)
+    }
 
     return createResponse(res, "Access token generate successfully!")
   } 

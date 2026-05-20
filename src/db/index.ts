@@ -24,7 +24,7 @@ export const initBD = async () => {
   `)
 
 
-  await pool.query(`
+    await pool.query(`
     CREATE TABLE  IF NOT EXISTS profiles (
       id SERIAL PRIMARY KEY,
       user_id INT UNIQUE REFERENCES users (id) ON DELETE CASCADE,
@@ -37,6 +37,24 @@ export const initBD = async () => {
       create_at TIMESTAMP DEFAULT NOW(),
       update_at TIMESTAMP DEFAULT NOW()
 
+    )
+  `)
+
+
+    await pool.query(`
+    CREATE TABLE IF NOT EXISTS posts (
+      id SERIAL PRIMARY KEY,
+
+      profile_id INT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      description TEXT,
+      file TEXT[] DEFAULT '{}',
+      like_count INT DEFAULT 0,
+      comments TEXT[] DEFAULT '{}',
+      share_count INT DEFAULT 0,
+
+      create_at TIMESTAMP DEFAULT NOW(),
+      update_at TIMESTAMP DEFAULT NOW()
     )
   `)
     console.log('database connected successflly!')

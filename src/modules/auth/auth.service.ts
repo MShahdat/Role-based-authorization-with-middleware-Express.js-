@@ -20,7 +20,6 @@ const createUserIntoDB = async (payload: IUser) => {
 
   const cols = keys.join(", ")
 
-
   const placeholder = keys.map((_, idx) => `$${idx + 1}`).join(", ")
   // console.log(placeholder)
   const result = await pool.query(`
@@ -45,6 +44,7 @@ const loginUserFromDB = async (payload: any) => {
     const isUser = await pool.query(`
       SELECT * FROM users WHERE email = $1
       `, [email])
+
     // console.log(isUser.rows[0])
 
     if (isUser.rows.length === 0) {
@@ -59,26 +59,26 @@ const loginUserFromDB = async (payload: any) => {
       throw new Error("Invalid Credential!")
     }
 
-    
+
     //! Genereate JWT token
-    const {id, name,role, is_active} = isUser.rows[0]
+    const { id, name, role, is_active } = isUser.rows[0]
     const jwtPayload = {
-      id, 
-      name, 
-      email, 
+      id,
+      name,
+      email,
       role,
       is_active
     }
 
     console.log(jwtPayload)
 
-    const accessToken = jwt.sign(jwtPayload, config.jwtSecret, {expiresIn: config.accessTokenExpire})
-    
-    const refreshToken = jwt.sign(jwtPayload, config.refreshSecret, {expiresIn: config.refreshTokenExpire})
+    const accessToken = jwt.sign(jwtPayload, config.jwtSecret, { expiresIn: config.accessTokenExpire })
 
-    return {accessToken, refreshToken}
+    const refreshToken = jwt.sign(jwtPayload, config.refreshSecret, { expiresIn: config.refreshTokenExpire })
 
-  } 
+    return { accessToken, refreshToken }
+
+  }
   catch (error: any) {
     throw new Error("Invalid Credential!")
   }
@@ -89,46 +89,44 @@ const loginUserFromDB = async (payload: any) => {
 
 //& GENERATE REFRESH TOKEN
 const generateRefreshToken = async (token: string) => {
-  
+
   try {
-    if(!token){
+    if (!token) {
       throw new Error("Unauthorized access!!")
     }
 
     const decoded = jwt.verify(token, config.refreshSecret) as JwtPayload
     // console.log("decoded", decoded)
 
-    const isUser = await pool.query (`
+
+    const isUser = await pool.query(`
       SELECT * FROM users WHERE email = $1
     `, [decoded.email])
 
 
-    if(isUser.rows.length === 0){
-      throw new Error("User not found!")
-    }
-
-
-    if(!isUser.rows[0].is_active){
-      throw new Error("User deactivated!")
+    if (!isUser.rows[0].is_active) {
+      return false
     }
 
 
     //! Genereate JWT token
-    const {id, name, role, email, is_active} = isUser.rows[0]
+    const { id, name, role, email, is_active } = isUser.rows[0]
 
     const jwtPayload = {
-      id, 
-      name, 
-      email, 
+      id,
+      name,
+      email,
       role,
       is_active
     }
 
     console.log(jwtPayload)
 
-    const accessToken = jwt.sign(jwtPayload, config.jwtSecret, {expiresIn: config.accessTokenExpire})
-    return {accessToken}
-  } 
+    const accessToken = jwt.sign(jwtPayload, config.jwtSecret, { expiresIn: config.accessTokenExpire })
+
+    return { accessToken }
+
+  }
   catch (error) {
     throw new Error("Internal Error!")
   }

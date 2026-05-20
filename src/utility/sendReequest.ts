@@ -8,7 +8,9 @@ export const successResponse = (res: Response, message: string, data?: any) => {
     success: true,
     message,
     StatusCode: 200,
+    length: data?.length,
     data
+    
   }
 
   res.status(200).json(response)
@@ -79,10 +81,10 @@ export const unauthorizedResponse = (res: Response, message?: string, data?: any
 
 
 //& deactived response
-export const deactivedResponse = (res: Response, data?: any) => {
+export const deactivedResponse = (res: Response, role?: string, data?: any) => {
   const response = {
     success: false,
-    message : "User temporary deactivated!",
+    message : `${role || ''} temporary deactivated!`,
     StatusCode: 403,
     data
   }
